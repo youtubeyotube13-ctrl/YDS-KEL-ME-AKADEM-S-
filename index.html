@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="Çevrimdışı çalışabilen YDS günlük kelime öğrenme uygulaması.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>YDS Günlük Kelime Akademisi</title>
+<style>
+:root{--navy:#102b46;--blue:#1f5d8f;--sky:#eaf3fa;--ink:#182536;--muted:#66758a;--line:#dce5ed;--green:#16794b;--bg:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102b46,#1e5b83);color:#fff;padding:26px 18px 30px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}header .wrap{padding:0 16px}
+.kicker{font-size:12px;letter-spacing:.13em;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.1;margin:8px 0}
+header p{margin:8px 0 0;color:#dbeaf5;max-width:650px}
+main{padding:18px 0 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-5px}
+.stat,.panel,.wordcard{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #17324a0a}
+.stat{padding:13px}.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:18px;margin-top:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650}
+.tab{background:#e7edf3;color:#30465a}.tab.active{background:var(--navy);color:#fff}
+.primary{background:var(--blue);color:#fff}.secondary{background:#eaf1f7;color:var(--navy)}.success{background:#e5f4ec;color:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}.tag{display:inline-block;border-radius:99px;padding:4px 9px;background:var(--sky);color:#245579;font-size:12px;font-weight:700}
+.wordcard{padding:24px;margin:14px 0}
+.word{font-size:clamp(30px,7vw,44px);font-weight:800;color:var(--navy);letter-spacing:-.03em}
+.meaning{font-size:22px;font-weight:700;margin:12px 0 4px}
+.example{background:#f5f8fb;border-left:3px solid #79a9cb;padding:12px 14px;border-radius:8px;margin-top:16px}
+.example em{color:#34536e}.hidden{display:none!important}
+.progress{height:9px;background:#e7edf2;border-radius:20px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:#249466;width:0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.option{background:#f0f4f8;text-align:left;border:1px solid var(--line);color:var(--ink)}
+.option.correct{background:#e4f5eb;border-color:#70bd91}.option.wrong{background:#fff0ee;border-color:#e4a19a}
+.feedback{padding:12px;border-radius:10px;background:#f1f5f8;margin-top:12px}
+.list{display:grid;gap:8px}.listitem{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+input{font:inherit;padding:11px;border:1px solid var(--line);border-radius:9px;width:100%;margin:8px 0}
+footer{color:var(--muted);font-size:12px;padding:8px 0 28px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:10px}.stat strong{font-size:20px}.options{grid-template-columns:1fr}.wordcard{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="row" style="justify-content:space-between;align-items:center"><div class="kicker">12 haftalık YDS hazırlık desteği</div><button id="installApp" class="secondary" style="display:none">Uygulamayı yükle</button></div>
+ <h1>YDS Günlük Kelime Akademisi</h1>
+ <p>Her gün 10 sınav kelimesi · akıllı tekrar · mini quiz · kişisel ilerleme</p>
+</div></header>
+<main class="wrap">
+ <section class="stats">
+  <div class="stat"><strong id="todayCount">10</strong><span>Bugünün kelimesi</span></div>
+  <div class="stat"><strong id="knownCount">0</strong><span>Öğrendiklerim</span></div>
+  <div class="stat"><strong id="streakCount">0</strong><span>Çalışma günü serisi</span></div>
+ </section>
+ <nav class="tabs" aria-label="Uygulama bölümleri">
+  <button class="tab active" data-tab="learn">Kelime kartları</button>
+  <button class="tab" data-tab="quiz">Günlük quiz</button>
+  <button class="tab" data-tab="review">Tekrar listem</button>
+ </nav>
+ <section id="learn" class="panel">
+  <div class="row"><div><span class="tag" id="dayTag">GÜNÜN SETİ</span><h2 style="margin:8px 0 0">Bugünün 10 kelimesi</h2></div><span class="small" id="cardIndex">1 / 10</span></div>
+  <div class="progress"><div id="learnProgress"></div></div>
+  <article class="wordcard">
+   <div class="row"><span class="tag" id="part">VERB</span><span class="small" id="exam">YDS kelime havuzu</span></div>
+   <div class="word" id="word">endure</div>
+   <div class="small" id="pron">/ɪnˈdʊə/</div>
+   <div id="answer" class="hidden">
+    <div class="meaning" id="meaning">dayanmak, katlanmak</div>
+    <div class="small"><b>Eş anlamlılar:</b> <span id="synonyms"></span></div>
+    <div class="example"><b>Örnek cümle</b><br><em id="example"></em><br><span class="small" id="translation"></span></div>
+   </div>
+   <button class="secondary" id="reveal" style="margin-top:18px;width:100%">Anlamı göster</button>
+  </article>
+  <div class="row">
+   <button class="secondary" id="prev">← Önceki</button>
+   <button class="success" id="mark">✓ Öğrendim</button>
+   <button class="primary" id="next">Sonraki →</button>
+  </div>
+  <p class="small" style="margin-top:12px">İpucu: Önce kelimenin anlamını tahmin et, sonra “Anlamı göster” düğmesine bas. Bildiğin kelimeleri “Öğrendim” olarak işaretle.</p>
+ </section>
+ <section id="quiz" class="panel hidden">
+  <div class="row"><div><span class="tag">10 SORU</span><h2 style="margin:8px 0">Günlük kelime testi</h2></div><span class="small" id="quizIndex">1 / 10</span></div>
+  <div class="progress"><div id="quizProgress"></div></div>
+  <h3 id="quizPrompt">“endure” kelimesinin anlamı nedir?</h3>
+  <div class="options" id="options"></div>
+  <div id="quizFeedback" class="feedback hidden" aria-live="polite"></div>
+  <div class="row"><button class="secondary" id="restartQuiz">Testi yeniden başlat</button><button class="primary" id="nextQuestion" disabled>Sonraki soru →</button></div>
+  <p class="small">Quiz sonucu bu cihazdaki tarayıcıda saklanır.</p>
+ </section>
+ <section id="review" class="panel hidden">
+  <div class="row"><div><span class="tag">KİŞİSEL TAKİP</span><h2 style="margin:8px 0">Tekrar listem</h2></div><button class="secondary" id="clearKnown">İlerlemeyi sıfırla</button></div>
+  <p class="small">Öğrendim diye işaretlediğin kelimeler ve bu cihazdaki ilerlemen.</p>
+  <div class="list" id="knownList"></div>
+  <p class="small" id="emptyList">Henüz kelime işaretlemedin. Kelime kartlarından başlayabilirsin.</p>
+ </section>
+ <section class="panel">
+  <h3 style="margin-top:0">Nasıl çalışır?</h3>
+  <p class="small" id="offlineStatus">Çevrimdışı kullanım hazırlanıyor…</p>
+<p class="small">Günlük 10 kelimelik set, takvim gününe göre otomatik değişir. Öğrenme işaretlerin, quiz sonuçların ve çalışma serin bu tarayıcıda saklanır. Aynı tarayıcıyı kullandığında kaldığın yerden devam edebilirsin.</p>
+  <p class="small">Kelime havuzu, erişilebilir geçmiş YDS/e-YDS kelime sorularında doğru cevap veya çeldirici olarak yer aldığı belirtilen sözcüklerden oluşturulmuş bir başlangıç seçkisidir. Bu, ÖSYM'nin resmî kelime listesi değildir.</p>
+ </section>
+</main>
+<footer class="wrap">Kaynak notu: Preprise, “YDS – ÖSYM İngilizce / Kelime Sorularında Çıkan Kelimeler” (2013–2026 derlemesi). Örnek cümleler uygulama için özgün olarak yazılmıştır. Kaynak: https://preprise.com.tr/pdf/Preprise_YDS_02_Kelime_Sorulari.pdf</footer>
+<script>
+const WORDS = [
+{w:"endure",p:"verb",pron:"/ɪnˈdʊə/",m:"dayanmak; katlanmak; sürüp gitmek",s:"withstand, tolerate, bear",e:"Some plants can endure long periods without rain.",tr:"Bazı bitkiler uzun yağışsız dönemlere dayanabilir.",y:"2026/1 · doğru cevap"},
+{w:"accelerate",p:"verb",pron:"/əkˈseləreɪt/",m:"hızlandırmak; hızlanmak",s:"speed up, hasten",e:"Rising temperatures may accelerate ice loss.",tr:"Artan sıcaklıklar buz kaybını hızlandırabilir.",y:"2026/1 · çeldirici"},
+{w:"assemble",p:"verb",pron:"/əˈsembəl/",m:"toplamak; bir araya getirmek; derlemek",s:"gather, collect, compile",e:"Researchers assembled data from several studies.",tr:"Araştırmacılar birkaç çalışmadan veri derledi.",y:"2026/1 · çeldirici"},
+{w:"elaborate",p:"adj./verb",pron:"/ɪˈlæbərət/",m:"ayrıntılı; özenli; ayrıntılandırmak",s:"detailed, explain in detail",e:"The report provides an elaborate account of the findings.",tr:"Rapor bulguların ayrıntılı bir açıklamasını sunar.",y:"2018/1 ve 2026/1"},
+{w:"recede",p:"verb",pron:"/rɪˈsiːd/",m:"azalmak; hafiflemek; geri çekilmek",s:"diminish, retreat, subside",e:"The symptoms gradually receded after treatment.",tr:"Belirtiler tedaviden sonra kademeli olarak azaldı.",y:"2026/1 · çeldirici"},
+{w:"warrant",p:"verb",pron:"/ˈwɒrənt/",m:"gerektirmek; haklı çıkarmak",s:"justify, deserve, require",e:"The findings warrant further investigation.",tr:"Bulgular daha fazla araştırma yapılmasını gerektiriyor.",y:"2025 Tem. · doğru cevap"},
+{w:"conspire",p:"verb",pron:"/kənˈspaɪə/",m:"komplo kurmak; birlikte etkili olmak",s:"plot, collaborate",e:"Several factors conspired to delay the project.",tr:"Birkaç etken projenin gecikmesine birlikte yol açtı.",y:"2025 Tem. · çeldirici"},
+{w:"exclude",p:"verb",pron:"/ɪkˈskluːd/",m:"hariç tutmak; dışlamak",s:"omit, rule out, leave out",e:"The study excluded participants under eighteen.",tr:"Çalışma on sekiz yaşın altındaki katılımcıları kapsam dışında bıraktı.",y:"2021/1 ve 2025 Tem."},
+{w:"hinder",p:"verb",pron:"/ˈhɪndə/",m:"engellemek; zorlaştırmak",s:"hamper, obstruct, impede",e:"Poor lighting can hinder reading.",tr:"Yetersiz aydınlatma okumayı zorlaştırabilir.",y:"2016/2, 2018/1, 2019/1, 2025 Tem."},
+{w:"strive",p:"verb",pron:"/straɪv/",m:"çabalamak; gayret etmek",s:"endeavour, attempt, work hard",e:"Scientists strive to find effective solutions.",tr:"Bilim insanları etkili çözümler bulmak için çabalar.",y:"2025 Tem. · çeldirici"},
+{w:"sacrifice",p:"verb/noun",pron:"/ˈsækrɪfaɪs/",m:"feda etmek; fedakârlık",s:"give up, forgo",e:"Many families sacrifice leisure time for education.",tr:"Birçok aile eğitim için boş zamanından fedakârlık eder.",y:"2025/1 · doğru cevap"},
+{w:"alleviate",p:"verb",pron:"/əˈliːvieɪt/",m:"hafifletmek; azaltmak; dindirmek",s:"relieve, ease, mitigate",e:"Trees can alleviate extreme heat in cities.",tr:"Ağaçlar şehirlerdeki aşırı sıcağı hafifletebilir.",y:"2025/1 · çeldirici"},
+{w:"prolong",p:"verb",pron:"/prəˈlɒŋ/",m:"uzatmak; sürdürmek",s:"extend, lengthen",e:"The new method may prolong the product's life.",tr:"Yeni yöntem ürünün ömrünü uzatabilir.",y:"2025/1 · çeldirici"},
+{w:"yield",p:"verb/noun",pron:"/jiːld/",m:"sağlamak; üretmek; verim; boyun eğmek",s:"produce, generate, give way",e:"The experiment yielded promising results.",tr:"Deney umut verici sonuçlar verdi.",y:"2025/1 · çeldirici"},
+{w:"comprise",p:"verb",pron:"/kəmˈpraɪz/",m:"-den oluşmak; kapsamak",s:"consist of, include, constitute",e:"The committee comprises five independent experts.",tr:"Komite beş bağımsız uzmandan oluşur.",y:"2024/1 · doğru cevap"},
+{w:"constrain",p:"verb",pron:"/kənˈstreɪn/",m:"kısıtlamak; sınırlamak; zorlamak",s:"restrict, limit, curb",e:"Limited funding constrains scientific research.",tr:"Sınırlı finansman bilimsel araştırmayı kısıtlar.",y:"2024/1 · çeldirici"},
+{w:"allocate",p:"verb",pron:"/ˈæləkeɪt/",m:"ayırmak; tahsis etmek",s:"assign, distribute, allot",e:"The government allocated funds to public transport.",tr:"Hükümet toplu taşımaya kaynak ayırdı.",y:"2024/1 · çeldirici"},
+{w:"dispel",p:"verb",pron:"/dɪˈspel/",m:"gidermek; dağıtmak",s:"eliminate, dismiss, remove",e:"The report helped dispel common misconceptions.",tr:"Rapor yaygın yanlış kanıları gidermeye yardımcı oldu.",y:"2024/1 · çeldirici"},
+{w:"contend",p:"verb",pron:"/kənˈtend/",m:"iddia etmek; mücadele etmek",s:"claim, argue, maintain",e:"Some researchers contend that sleep improves memory.",tr:"Bazı araştırmacılar uykunun hafızayı geliştirdiğini ileri sürer.",y:"2024/1 · çeldirici"},
+{w:"accurately",p:"adverb",pron:"/ˈækjərətli/",m:"doğru bir şekilde; tam olarak",s:"precisely, exactly, correctly",e:"The device accurately measures air quality.",tr:"Cihaz hava kalitesini doğru şekilde ölçer.",y:"2014/2, 2017/1, 2023/1 · doğru cevap"},
+{w:"implicitly",p:"adverb",pron:"/ɪmˈplɪsɪtli/",m:"örtülü olarak; dolaylı biçimde",s:"indirectly, indirectly implied",e:"The author implicitly questions the reliability of the data.",tr:"Yazar verilerin güvenilirliğini dolaylı biçimde sorgular.",y:"2023/1 · çeldirici"},
+{w:"incidentally",p:"adverb",pron:"/ˌɪnsɪˈdentəli/",m:"tesadüfen; bu arada",s:"by chance, accidentally",e:"The survey incidentally revealed a change in habits.",tr:"Anket tesadüfen alışkanlıklardaki bir değişimi ortaya çıkardı.",y:"2013/1, 2019/2, 2023/1"},
+{w:"reluctantly",p:"adverb",pron:"/rɪˈlʌktəntli/",m:"isteksizce; gönülsüzce",s:"unwillingly, hesitantly",e:"The workers reluctantly accepted the new schedule.",tr:"Çalışanlar yeni programı isteksizce kabul etti.",y:"2023/1 · çeldirici"},
+{w:"curtail",p:"verb",pron:"/kɜːˈteɪl/",m:"kısıtlamak; sınırlandırmak; azaltmak",s:"reduce, restrict, cut back",e:"Heavy rain curtailed the outdoor activities.",tr:"Şiddetli yağmur açık hava etkinliklerini kısıtladı.",y:"2022/2 · doğru cevap"},
+{w:"ensure",p:"verb",pron:"/ɪnˈʃʊə/",m:"sağlamak; garanti etmek",s:"guarantee, make certain",e:"Clear rules ensure equal treatment.",tr:"Açık kurallar eşit muameleyi sağlar.",y:"2013/1, 2016/1, 2022/2"},
+{w:"exceed",p:"verb",pron:"/ɪkˈsiːd/",m:"aşmak; geçmek",s:"surpass, go beyond",e:"The cost may exceed the original estimate.",tr:"Maliyet ilk tahmini aşabilir.",y:"2022/2 · çeldirici"},
+{w:"revive",p:"verb",pron:"/rɪˈvaɪv/",m:"yeniden canlandırmak; diriltmek",s:"restore, renew, rejuvenate",e:"The project aims to revive the local economy.",tr:"Proje yerel ekonomiyi yeniden canlandırmayı amaçlıyor.",y:"2022/2 · çeldirici"},
+{w:"ambiguity",p:"noun",pron:"/ˌæmbɪˈɡjuːəti/",m:"belirsizlik; muğlaklık",s:"vagueness, uncertainty",e:"Clear wording reduces ambiguity in surveys.",tr:"Açık ifade, anketlerdeki belirsizliği azaltır.",y:"2019/2, 2022/1 · çeldirici"},
+{w:"inclination",p:"noun",pron:"/ˌɪnklɪˈneɪʃn/",m:"eğilim; meyil; istek",s:"tendency, disposition, preference",e:"Children often show an inclination to explore.",tr:"Çocuklar çoğu zaman keşfetmeye eğilim gösterir.",y:"2022/1 · doğru cevap"},
+{w:"assertion",p:"noun",pron:"/əˈsɜːʃən/",m:"iddia; ileri sürme",s:"claim, statement, allegation",e:"The assertion requires stronger evidence.",tr:"Bu iddia daha güçlü kanıt gerektiriyor.",y:"2022/1 · çeldirici"},
+{w:"equivalent",p:"adj./noun",pron:"/ɪˈkwɪvələnt/",m:"eşdeğer; denk; karşılık",s:"equal, comparable, counterpart",e:"The two methods produce equivalent results.",tr:"İki yöntem eşdeğer sonuçlar üretir.",y:"2016/1, 2022/1 · çeldirici"},
+{w:"assurance",p:"noun",pron:"/əˈʃʊərəns/",m:"güvence; teminat",s:"guarantee, confidence, promise",e:"Users need assurance that their data is protected.",tr:"Kullanıcıların verilerinin korunduğuna dair güvenceye ihtiyacı vardır.",y:"2015/1, 2021/2 · çeldirici"},
+{w:"competence",p:"noun",pron:"/ˈkɒmpɪtəns/",m:"yeterlilik; beceri",s:"ability, capability, proficiency",e:"The job requires competence in data analysis.",tr:"İş, veri analizinde yeterlilik gerektirir.",y:"2021/2 · doğru cevap"},
+{w:"controversy",p:"noun",pron:"/ˈkɒntrəvɜːsi/",m:"tartışma; anlaşmazlık",s:"dispute, debate, disagreement",e:"The discovery caused considerable controversy.",tr:"Keşif önemli bir tartışmaya yol açtı.",y:"2021/2 · doğru cevap"},
+{w:"discrimination",p:"noun",pron:"/dɪˌskrɪmɪˈneɪʃn/",m:"ayrımcılık; ayırt etme",s:"bias, prejudice, unequal treatment",e:"The law aims to prevent discrimination at work.",tr:"Yasa iş yerinde ayrımcılığı önlemeyi amaçlar.",y:"2021/2 · çeldirici"},
+{w:"exposure",p:"noun",pron:"/ɪkˈspəʊʒə/",m:"maruz kalma; ifşa",s:"contact, susceptibility",e:"Long exposure to sunlight can damage the skin.",tr:"Güneş ışığına uzun süre maruz kalmak cilde zarar verebilir.",y:"2021/2 · çeldirici"},
+{w:"neglect",p:"noun/verb",pron:"/nɪˈɡlekt/",m:"ihmal; ihmal etmek",s:"ignore, overlook, disregard",e:"Neglect of historic buildings can lead to damage.",tr:"Tarihî binaların ihmal edilmesi hasara yol açabilir.",y:"2021/2 · çeldirici"},
+{w:"evident",p:"adjective",pron:"/ˈevɪdənt/",m:"açık; belli; apaçık",s:"obvious, apparent, clear",e:"The benefits became evident over time.",tr:"Faydalar zamanla açıkça görüldü.",y:"2021/2 · doğru cevap"},
+{w:"arbitrary",p:"adjective",pron:"/ˈɑːbɪtrəri/",m:"keyfî; rastgele",s:"random, subjective, discretionary",e:"The selection process should not be arbitrary.",tr:"Seçim süreci keyfî olmamalıdır.",y:"2021/2 · çeldirici"},
+{w:"convenient",p:"adjective",pron:"/kənˈviːniənt/",m:"uygun; elverişli; kullanışlı",s:"practical, suitable, handy",e:"Online resources provide a convenient way to study.",tr:"Çevrim içi kaynaklar çalışmak için kullanışlı bir yol sunar.",y:"2021/2 · çeldirici"},
+{w:"drastically",p:"adverb",pron:"/ˈdræstɪkli/",m:"büyük ölçüde; kökten; ciddi biçimde",s:"sharply, dramatically, radically",e:"The new policy drastically reduced energy use.",tr:"Yeni politika enerji kullanımını büyük ölçüde azalttı.",y:"2018/1, 2021/2 · doğru cevap"},
+{w:"manifest",p:"verb/adj.",pron:"/ˈmænɪfest/",m:"göstermek; belli etmek; açık",s:"display, reveal, demonstrate",e:"The effects may manifest themselves gradually.",tr:"Etkiler kendilerini kademeli olarak gösterebilir.",y:"2021/2 · doğru cevap"},
+{w:"diminish",p:"verb",pron:"/dɪˈmɪnɪʃ/",m:"azalmak; azaltmak",s:"decrease, lessen, reduce",e:"Public interest may diminish over time.",tr:"Kamu ilgisi zamanla azalabilir.",y:"2019/2, 2021/2 · çeldirici"}
+];
+const $=id=>document.getElementById(id);
+const today=new Date();const dateKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+const DAY_MS=86400000;const dayNo=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/DAY_MS);
+const startIndex=(dayNo*10)%WORDS.length;
+const todays=Array.from({length:10},(_,i)=>WORDS[(startIndex+i)%WORDS.length]);
+const getStore=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let known=getStore('ydsKnown',[]), history=getStore('ydsHistory',{}), streak=getStore('ydsStreak',{last:'',count:0});
+let card=0,quizOrder=[...todays],qi=0,score=0,answered=false;
+function save(){localStorage.setItem('ydsKnown',JSON.stringify(known));localStorage.setItem('ydsHistory',JSON.stringify(history));localStorage.setItem('ydsStreak',JSON.stringify(streak));}
+function touchDay(){if(streak.last!==dateKey){const y=new Date(today);y.setDate(y.getDate()-1);const prev=[y.getFullYear(),String(y.getMonth()+1).padStart(2,'0'),String(y.getDate()).padStart(2,'0')].join('-');streak.count=streak.last===prev?streak.count+1:1;streak.last=dateKey;save();}}
+function stats(){$('knownCount').textContent=known.length;$('streakCount').textContent=streak.count;$('todayCount').textContent=10;}
+function renderCard(){const w=todays[card];$('cardIndex').textContent=(card+1)+' / 10';$('learnProgress').style.width=((card+1)*10)+'%';$('part').textContent=w.p.toUpperCase();$('exam').textContent=w.y;$('word').textContent=w.w;$('pron').textContent=w.pron;$('meaning').textContent=w.m;$('synonyms').textContent=w.s;$('example').textContent=w.e;$('translation').textContent=w.tr;$('answer').classList.add('hidden');$('reveal').textContent='Anlamı göster';$('mark').textContent=known.includes(w.w)?'✓ Öğrenildi':'✓ Öğrendim';$('mark').className=known.includes(w.w)?'success':'success';$('prev').disabled=card===0;$('next').disabled=card===9;}
+$('reveal').onclick=()=>{$('answer').classList.toggle('hidden');$('reveal').textContent=$('answer').classList.contains('hidden')?'Anlamı göster':'Anlamı gizle';};
+$('prev').onclick=()=>{if(card>0){card--;renderCard();}};
+$('next').onclick=()=>{if(card<9){card++;renderCard();}};
+$('mark').onclick=()=>{const w=todays[card].w;if(!known.includes(w)){known.push(w);touchDay();save();stats();renderCard();}};
+function setTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['learn','quiz','review'].forEach(id=>$(id).classList.toggle('hidden',id!==tab));if(tab==='review')renderReview();}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function renderQuiz(){answered=false;$('nextQuestion').disabled=true;$('quizFeedback').classList.add('hidden');$('quizIndex').textContent=(qi+1)+' / 10';$('quizProgress').style.width=(qi*10)+'%';const w=quizOrder[qi];$('quizPrompt').textContent='“'+w.w+'” kelimesinin anlamı nedir?';let pool=WORDS.filter(x=>x.w!==w.w).sort((a,b)=>a.w.localeCompare(b.w));let wrong=[];let seed=WORDS.indexOf(w);for(let j=0;j<pool.length&&wrong.length<3;j++){const candidate=pool[(seed*7+j*11)%pool.length];if(!wrong.some(x=>x.m===candidate.m))wrong.push(candidate);}let choices=[w,...wrong].sort((a,b)=>((WORDS.indexOf(a)*13+qi*7)%17)-((WORDS.indexOf(b)*13+qi*7)%17));const box=$('options');box.innerHTML='';choices.forEach(c=>{const b=document.createElement('button');b.className='option';b.textContent=c.m;b.onclick=()=>answerQuiz(c,w,b);box.appendChild(b);});}
+function answerQuiz(choice,correct,button){if(answered)return;answered=true;const ok=choice.w===correct.w;if(ok)score++;document.querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.textContent===correct.m)b.classList.add('correct');});if(!ok)button.classList.add('wrong');$('quizFeedback').classList.remove('hidden');$('quizFeedback').innerHTML=(ok?'✓ Doğru!':'✕ Doğru cevap: <b>'+correct.m+'</b>')+'<br><span class="small">'+correct.s+' · '+correct.e+'</span>';history[dateKey]={score,total:qi+1};save();$('nextQuestion').disabled=false;$('nextQuestion').textContent=qi===9?'Sonucu gör':'Sonraki soru →';}
+$('nextQuestion').onclick=()=>{if(!answered)return;if(qi<9){qi++;renderQuiz();}else{$('quizPrompt').textContent='Test tamamlandı: '+score+'/10 doğru';$('options').innerHTML='';$('quizFeedback').classList.remove('hidden');$('quizFeedback').textContent='Bugünkü seti tamamladın. Yanlış yaptığın kelimeleri tekrar listene ekleyebilirsin.';$('nextQuestion').disabled=true;$('quizProgress').style.width='100%';touchDay();save();stats();}};
+$('restartQuiz').onclick=()=>{qi=0;score=0;renderQuiz();};
+function renderReview(){const box=$('knownList');box.innerHTML='';$('emptyList').classList.toggle('hidden',known.length>0);known.forEach(k=>{const w=WORDS.find(x=>x.w===k);if(!w)return;const div=document.createElement('div');div.className='listitem';const left=document.createElement('div');left.innerHTML='<b>'+w.w+'</b><br><span class="small">'+w.m+'</span>';const btn=document.createElement('button');btn.className='secondary';btn.textContent='Kaldır';btn.onclick=()=>{known=known.filter(x=>x!==k);save();stats();renderReview();};div.append(left,btn);box.appendChild(div);});}
+$('clearKnown').onclick=()=>{if(confirm('Öğrenilen kelimeler ve yerel ilerleme silinsin mi?')){known=[];history={};streak={last:'',count:0};save();stats();renderReview();}};
+stats();renderCard();renderQuiz();
+</script>
+
+<script>
+(() => {
+  const status = document.getElementById('offlineStatus');
+  const installButton = document.getElementById('installApp');
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', async () => {
+      try {
+        await navigator.serviceWorker.register('./sw.js');
+        if (status) status.textContent = 'Çevrimdışı kullanım etkin: Bu uygulama ilk açılıştan sonra internet olmadan da çalışabilir.';
+      } catch (e) {
+        if (status) status.textContent = 'Çevrimdışı önbellek kurulamadı. Sayfayı HTTPS üzerinden açıp yenileyin.';
+      }
+    });
+  } else if (status) {
+    status.textContent = 'Kurulum ve çevrimdışı kullanım için uygulamayı HTTPS üzerinden yayınlayın.';
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    if (installButton) installButton.style.display = 'inline-block';
+  });
+  if (installButton) {
+    installButton.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton.style.display = 'none';
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    if (installButton) installButton.style.display = 'none';
+    if (status) status.textContent = 'Uygulama cihazınıza yüklendi.';
+  });
+})();
+</script>
+
+</body></html>
