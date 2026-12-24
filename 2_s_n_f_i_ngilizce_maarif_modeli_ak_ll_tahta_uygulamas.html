@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Sınıf İngilizce — Akıllı Tahta Stüdyosu (Maarif Modeli)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --touch-min: 56px;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0%, #f8fafc 45%, #fef3c7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-kid {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+    .touch-btn {
+      min-height: var(--touch-min);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Flip Card 3D */
+    .flip-perspective {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 290px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    /* Drag & Touch Highlight */
+    .drop-active {
+      border-color: #0284c7 !important;
+      background-color: #e0f2fe !important;
+      transform: scale(1.02);
+    }
+    .selected-source {
+      ring: 4px;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+      transform: translateY(-2px);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .pop-in {
+      animation: popIn 0.25s ease-out;
+    }
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="text-slate-900 antialiased select-none sm:select-auto">
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Üst Akıllı Tahta Barı -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+          <!-- Özel inline SVG logo -->
+          <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="10" width="36" height="24" rx="5" fill="#fff" fill-opacity="0.22" stroke="#fff" stroke-width="3"/>
+            <path d="M16 38H32" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M24 34V38" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M15 22L21 27L33 17" stroke="#fde047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-kid text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 leading-tight">
+              2. Sınıf İngilizce Akıllı Tahta
+            </h1>
+            <span class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              Maarif Modeli
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">Dinle • Tekrar Et • Eşleştir • Çarkı Çevir • Yarış</p>
+        </div>
+      </div>
+
+      <!-- Tahta Kontrol Araçları -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-2 bg-amber-50 border-2 border-amber-300 px-3.5 py-2 rounded-2xl shadow-sm">
+          <span class="text-2xl">⭐</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 leading-none">Yıldız</div>
+            <div id="starCount" class="font-kid text-xl font-bold text-amber-950 leading-tight">0</div>
+          </div>
+        </div>
+
+        <button
+          id="voiceToggleBtn"
+          type="button"
+          class="touch-btn px-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-200 font-bold text-sm flex items-center gap-1.5 transition cursor-pointer"
+          title="Sesli Okumayı Aç/Kapat"
+        >
+          <span id="voiceIcon">🔊</span>
+          <span id="voiceLabel" class="hidden md:inline">Ses Açık</span>
+        </button>
+
+        <button
+          id="slowToggleBtn"
+          type="button"
+          class="touch-btn px-3.5 rounded-2xl bg-slate-100 hover:bg-amber-100 text-slate-800 border-2 border-slate-200 font-bold text-sm flex items-center gap-1.5 transition cursor-pointer"
+          title="Yavaş Telaffuz Modu"
+        >
+          <span>🐢</span>
+          <span class="hidden md:inline">Yavaş</span>
+        </button>
+
+        <button
+          id="accentToggleBtn"
+          type="button"
+          class="touch-btn px-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-2 border-indigo-200 font-bold text-sm cursor-pointer"
+          title="Telaffuz Aksanı (en-US / en-GB)"
+        >
+          🇺🇸 US
+        </button>
+
+        <button
+          id="fullscreenBtn"
+          type="button"
+          class="touch-btn px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+          title="Tam Ekran Modu"
+        >
+          <span>⛶</span>
+          <span class="hidden sm:inline">Tam Ekran</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ana Mod Sekmeleri (Büyük Dokunmatik) -->
+    <nav class="max-w-[1440px] mx-auto px-3 sm:px-6 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+      <button data-mode="flashcards" class="mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2">
+        <span>🃏</span> Sesli Kartlar
+      </button>
+      <button data-mode="matching" class="mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2">
+        <span>🧩</span> Eşleştirme Oyunu
+      </button>
+      <button data-mode="spinner" class="mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2">
+        <span>🎡</span> Çarkıfelek
+      </button>
+      <button data-mode="quiz" class="mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2">
+        <span>🏆</span> Takım Yarışması
+      </button>
+      <button data-mode="lesson" class="mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2">
+        <span>⏱️</span> 40 Dk Ders Akışı
+      </button>
+    </nav>
+  </header>
+
+  <!-- Toast Bildirim Kutusu -->
+  <div id="toastBox" class="fixed bottom-6 right-6 z-50 hidden max-w-md">
+    <div id="toastContent" class="px-5 py-4 rounded-2xl shadow-2xl border-2 font-bold text-base flex items-center gap-3"></div>
+  </div>
+
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 space-y-6">
+    <!-- Ortak Tema Seçici -->
+    <section class="bg-white rounded-3xl p-4 border-2 border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+        <span class="font-kid text-lg font-bold text-slate-800">📚 9 Maarif Modeli Teması:</span>
+        <span id="learnedBadge" class="text-sm font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-900">Öğrenilen: 0/0</span>
+      </div>
+      <div id="themeChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- MOD 1: KONU & SESLİ FLIP KARTLAR -->
+    <section id="mode-flashcards" class="mode-section space-y-5">
+      <div id="themeBanner" class="rounded-3xl p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-sky-500 to-indigo-600">
+        <div>
+          <span id="themeBadgeText" class="inline-block px-3 py-1 rounded-full bg-white/25 text-sm font-bold mb-1.5">Tema 2</span>
+          <h2 id="themeTitle" class="font-kid text-3xl sm:text-4xl font-bold">Sınıfım ve Eşyalar</h2>
+          <p id="themeDesc" class="text-white/95 text-base sm:text-lg mt-1"></p>
+        </div>
+        <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-4 border-2 border-white/30 lg:max-w-md shrink-0">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-200">🎲 Sınıf İçi Mini Etkinlik</div>
+          <p id="themeActivity" class="text-sm sm:text-base font-medium mt-1"></p>
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base font-semibold text-slate-600 text-center">
+        💡 İpucu: Karta dokunarak çevir (Ön: İngilizce / Arka: Türkçe + Örnek Cümle + Etkinlik).
+      </p>
+
+      <div id="flashcardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- MOD 2: SÜRÜKLE-BIRAK / DOKUN-EŞLEŞTİR -->
+    <section id="mode-matching" class="mode-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+          <div>
+            <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-900">🧩 Sürükle-Bırak / Dokun-Eşleştir</h2>
+            <p class="text-sm sm:text-base text-slate-600">
+              Kelimeyi sağdaki doğru görsel/anlam kutusuna <strong>sürükle</strong> veya önce kelimeye sonra kutuya <strong>dokun</strong>.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="px-4 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-200 font-kid text-lg font-bold text-emerald-800">
+              Eşleşen: <span id="matchProgress">0/6</span>
+            </span>
+            <button id="newMatchBtn" type="button" class="touch-btn px-5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-kid font-bold text-base cursor-pointer shadow-sm">
+              ↻ Yeni Tur
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <h3 class="font-kid text-xl font-bold text-indigo-800 flex items-center gap-2">
+              <span>🇬🇧</span> İngilizce Kelimeler
+            </h3>
+            <div id="matchWordsCol" class="grid grid-cols-1 gap-3"></div>
+          </div>
+          <div class="space-y-3">
+            <h3 class="font-kid text-xl font-bold text-emerald-800 flex items-center gap-2">
+              <span>🎯</span> Görsel ve Türkçe Anlam
+            </h3>
+            <div id="matchTargetsCol" class="grid grid-cols-1 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOD 3: ÇARKIFELEK & RASTGELE SEÇİCİ -->
+    <section id="mode-spinner" class="mode-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <div class="flex flex-col items-center space-y-4">
+            <div class="relative w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] flex items-center justify-center">
+              <!-- Üst İşaretçi -->
+              <div class="absolute -top-3 z-20 drop-shadow-md">
+                <svg width="44" height="44" viewBox="0 0 44 44">
+                  <polygon points="22,40 4,6 40,6" fill="#e11d48" stroke="#fff" stroke-width="3"/>
+                </svg>
+              </div>
+              <canvas id="wheelCanvas" width="390" height="390" class="w-full h-full rounded-full shadow-2xl border-8 border-white"></canvas>
+            </div>
+
+            <div class="flex flex-wrap gap-3 justify-center">
+              <button id="spinWheelBtn" type="button" class="touch-btn px-8 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-kid font-bold text-xl shadow-lg cursor-pointer transition">
+                🎡 Çarkı Çevir!
+              </button>
+              <button id="spinnerModeToggle" type="button" class="touch-btn px-5 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-base cursor-pointer border-2 border-indigo-200">
+                Mod: Tema Kelimeleri
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <h2 class="font-kid text-3xl font-bold text-slate-900">🎯 Tahta Görev &amp; Kelime Seçici</h2>
+            <p class="text-slate-600 text-base">
+              Öğrenciyi tahtaya kaldır, çarkı çevir! İster seçili temanın kelimelerini ister <strong>"Act like a bird!"</strong>, <strong>"Touch your nose!"</strong> gibi hareketli sınıf görevlerini seç.
+            </p>
+            <div id="spinnerResultCard" class="rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 p-6 text-center space-y-3 shadow-inner min-h-[210px] flex flex-col items-center justify-center">
+              <div class="text-6xl" id="spinnerResultEmoji">✨</div>
+              <div id="spinnerResultText" class="font-kid text-3xl sm:text-4xl font-bold text-slate-900">Çarkı Çevirmeye Hazır!</div>
+              <div id="spinnerResultSub" class="text-base sm:text-lg font-semibold text-indigo-700"></div>
+              <button id="speakSpinnerResultBtn" type="button" class="hidden touch-btn px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base cursor-pointer mt-2">
+                🔊 Sesli Oku
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOD 4: SINIF İÇİ TAKIM YARIŞMASI (TEAM A vs TEAM B) -->
+    <section id="mode-quiz" class="mode-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 shadow-sm space-y-5">
+        <!-- Takım Skorları -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <button id="selectTeamABtn" type="button" class="touch-btn p-4 rounded-3xl border-4 transition cursor-pointer text-left flex items-center justify-between bg-sky-50 border-sky-500">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700">Sıra / Takım Seç</div>
+              <div class="font-kid text-2xl font-bold text-sky-950">🔵 Team A</div>
+            </div>
+            <div class="font-kid text-4xl font-bold text-sky-700" id="scoreTeamA">0</div>
+          </button>
+
+          <div class="text-center space-y-2">
+            <div id="activeTurnBadge" class="inline-block px-4 py-1.5 rounded-full bg-slate-900 text-white font-kid text-lg font-bold">
+              Sıra: Team A
+            </div>
+            <div class="flex justify-center gap-2">
+              <button id="newQuizBtn" type="button" class="touch-btn px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-kid font-bold text-base cursor-pointer">
+                ▶ Yeni Yarışma
+              </button>
+            </div>
+          </div>
+
+          <button id="selectTeamBBtn" type="button" class="touch-btn p-4 rounded-3xl border-4 transition cursor-pointer text-left flex items-center justify-between bg-rose-50 border-slate-200">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Sıra / Takım Seç</div>
+              <div class="font-kid text-2xl font-bold text-rose-950">🔴 Team B</div>
+            </div>
+            <div class="font-kid text-4xl font-bold text-rose-700" id="scoreTeamB">0</div>
+          </button>
+        </div>
+
+        <!-- Soru Alanı -->
+        <div id="quizQuestionBox" class="rounded-3xl bg-slate-50 border-2 border-slate-200 p-6 sm:p-8 space-y-6 pop-in"></div>
+      </div>
+    </section>
+
+    <!-- MOD 5: 40 DAKİKALIK DERS AKIŞI & ZAMANLAYICI -->
+    <section id="mode-lesson" class="mode-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 shadow-sm space-y-6">
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 text-center space-y-4 shadow-xl">
+          <div id="timerStageBadge" class="inline-block px-5 py-2 rounded-full bg-white/15 text-amber-300 font-kid text-xl font-bold">
+            1. Warm-up (Isınma — 5 dk)
+          </div>
+          <div id="timerDisplay" class="font-kid text-7xl sm:text-8xl font-bold tracking-wider">05:00</div>
+          <p id="timerHint" class="text-slate-200 text-base sm:text-lg max-w-2xl mx-auto">
+            Şarkı, selamlaşma ve önceki temadan 2 hızlı soru.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button id="timerToggleBtn" type="button" class="touch-btn px-8 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-kid font-bold text-xl cursor-pointer shadow-lg">
+              ▶ Başlat
+            </button>
+            <button id="timerResetBtn" type="button" class="touch-btn px-6 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-base cursor-pointer">
+              ↺ Sıfırla
+            </button>
+            <button id="timerNextBtn" type="button" class="touch-btn px-6 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-base cursor-pointer">
+              Sonraki Aşama →
+            </button>
+          </div>
+        </div>
+
+        <div id="lessonStagesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * 9 MAARİF MODELİ TEMASI VE TÜM KELİMELER
+     */
+    const THEMES = [
+      {
+        id: 'greetings', num: 1, title: 'Selamlaşma ve Tanışma', enTitle: 'Greetings', emoji: '👋',
+        gradient: 'from-sky-500 to-cyan-600',
+        desc: 'Günlük selamlaşma, ad sorma, tanışma ve veda kalıpları.',
+        activity: 'Top oyunu: Topu attığın arkadaşını "Hello, Zeynep!" diyerek selamla.',
+        cards: [
+          { id: 'g1', en: 'Hello!', tr: 'Merhaba!', emoji: '👋', example: 'Hello! My name is Ali.', activity: 'El sallayarak yüksek sesle söyle.' },
+          { id: 'g2', en: 'Good morning!', tr: 'Günaydın!', emoji: '🌅', example: 'Good morning, teacher!', activity: 'Sınıfa girerken hep birlikte söyleyin.' },
+          { id: 'g3', en: "What's your name?", tr: 'Adın ne?', emoji: '🙋', example: "Hi! What's your name?", activity: 'Sıra arkadaşınla sırayla sor.' },
+          { id: 'g4', en: "I'm Zeynep.", tr: 'Ben Zeynep.', emoji: '😊', example: "Nice to meet you. I'm Zeynep.", activity: 'Kendi adını söyleyerek tekrar et.' },
+          { id: 'g5', en: 'Nice to meet you.', tr: 'Tanıştığımıza memnun oldum.', emoji: '🤝', example: 'Hello! Nice to meet you.', activity: 'Tokalaşma hareketiyle söyle.' },
+          { id: 'g6', en: 'Goodbye!', tr: 'Hoşça kal!', emoji: '🖐️', example: 'Goodbye! See you tomorrow.', activity: 'El sallayarak veda et.' }
+        ]
+      },
+      {
+        id: 'classroom', num: 2, title: 'Sınıfım ve Eşyalar', enTitle: 'My Classroom & Objects', emoji: '🎒',
+        gradient: 'from-indigo-500 to-blue-600',
+        desc: 'Tüm sınıf malzemeleri ve temel sınıf komutları.',
+        activity: 'Touch & Show: "Show me a ruler!" komutuyla eşyayı havaya kaldır.',
+        cards: [
+          { id: 'c1', en: 'pencil', tr: 'kurşun kalem', emoji: '✏️', example: 'I need a pencil to draw.', activity: 'Kalemini göster ve adını söyle.' },
+          { id: 'c2', en: 'pen', tr: 'tükenmez kalem', emoji: '🖊️', example: 'Do you have a blue pen?', activity: 'Mavi kalemini havaya kaldır.' },
+          { id: 'c3', en: 'book', tr: 'kitap', emoji: '📘', example: 'Open your book, please.', activity: 'Kitabını aç ve kapa.' },
+          { id: 'c4', en: 'notebook', tr: 'defter', emoji: '📓', example: 'Write in your notebook.', activity: 'Defterini işaret et.' },
+          { id: 'c5', en: 'eraser', tr: 'silgi', emoji: '🩹', example: 'Can I borrow your eraser?', activity: 'Silme hareketi yap.' },
+          { id: 'c6', en: 'ruler', tr: 'cetvel', emoji: '📏', example: 'Draw a line with a ruler.', activity: 'Düz çizgi çizme hareketi yap.' },
+          { id: 'c7', en: 'sharpener', tr: 'kalemtıraş', emoji: '✏️', example: 'Where is my sharpener?', activity: 'Kalem açma taklidi yap.' },
+          { id: 'c8', en: 'scissors', tr: 'makas', emoji: '✂️', example: 'Be careful with scissors.', activity: 'Parmaklarla makas hareketi yap.' },
+          { id: 'c9', en: 'glue', tr: 'yapıştırıcı', emoji: '🧴', example: 'Stick it with glue.', activity: 'Kağıt yapıştırma hareketi yap.' },
+          { id: 'c10', en: 'backpack', tr: 'sırt çantası', emoji: '🎒', example: 'My books are in my backpack.', activity: 'Çantanı göster.' },
+          { id: 'c11', en: 'board', tr: 'tahta', emoji: '🧑‍🏫', example: 'Look at the board.', activity: 'Akıllı tahtayı işaret et.' },
+          { id: 'c12', en: 'desk', tr: 'sıra', emoji: '🪑', example: 'Sit at your desk.', activity: 'Sırana hafifçe dokun.' }
+        ]
+      },
+      {
+        id: 'numbers', num: 3, title: 'Rakamlar ve Yaş (1–20)', enTitle: 'Numbers & Age', emoji: '🔢',
+        gradient: 'from-violet-500 to-purple-600',
+        desc: '1–20 arası sayılar, yaş sorma ve nesne sayma.',
+        activity: 'Clap five times! komutuyla alkışlayarak say.',
+        cards: [
+          { id: 'n1', en: 'one - five', tr: '1–5 (one, two, three, four, five)', emoji: '1️⃣', example: 'I have three pencils.', activity: 'Parmakla 1\'den 5\'e say.' },
+          { id: 'n2', en: 'six - ten', tr: '6–10 (six, seven, eight, nine, ten)', emoji: '🔟', example: "I'm eight years old.", activity: 'İki elinle 10\'a say.' },
+          { id: 'n3', en: 'eleven - fifteen', tr: '11–15', emoji: '🔢', example: 'There are twelve books.', activity: 'Sınıfça ritmik sayın.' },
+          { id: 'n4', en: 'sixteen - twenty', tr: '16–20', emoji: '🧮', example: 'Count to twenty!', activity: 'Zıplayarak 20\'ye say.' },
+          { id: 'n5', en: 'How old are you?', tr: 'Kaç yaşındasın?', emoji: '🎂', example: "I'm eight.", activity: 'Yaşını parmakla göster.' }
+        ]
+      },
+      {
+        id: 'colors', num: 4, title: 'Renkler', enTitle: 'Colors', emoji: '🎨',
+        gradient: 'from-pink-500 to-rose-500',
+        desc: 'Temel renkler ve nesnelerin rengini bulma.',
+        activity: 'Find something yellow! Sınıfta sarı bir nesne bul.',
+        cards: [
+          { id: 'cl1', en: 'red', tr: 'kırmızı', emoji: '🔴', example: 'It is a red apple.', activity: 'Kırmızı bir şeye dokun.' },
+          { id: 'cl2', en: 'blue', tr: 'mavi', emoji: '🔵', example: 'The sky is blue.', activity: 'Mavi kalemini göster.' },
+          { id: 'cl3', en: 'yellow', tr: 'sarı', emoji: '🟡', example: 'The sun is yellow.', activity: 'Sarı bir kart bul.' },
+          { id: 'cl4', en: 'green', tr: 'yeşil', emoji: '🟢', example: 'A green frog.', activity: 'Yeşil rengi söyle.' },
+          { id: 'cl5', en: 'orange', tr: 'turuncu', emoji: '🟠', example: 'Red + yellow = orange.', activity: 'Turuncu bir nesne göster.' },
+          { id: 'cl6', en: 'purple', tr: 'mor', emoji: '🟣', example: 'My bag is purple.', activity: 'En sevdiğin rengi söyle.' }
+        ]
+      },
+      {
+        id: 'family', num: 5, title: 'Ailem ve Evim', enTitle: 'My Family & Home', emoji: '👨‍👩‍👧‍👦',
+        gradient: 'from-amber-500 to-orange-500',
+        desc: 'Aile bireyleri, ev/oda ve "Who is this?" kalıbı.',
+        activity: 'Parmakla göstererek "This is my mom." de.',
+        cards: [
+          { id: 'f1', en: 'mother / mom', tr: 'anne', emoji: '👩', example: 'This is my mom.', activity: 'Sevgiyle tekrarla.' },
+          { id: 'f2', en: 'father / dad', tr: 'baba', emoji: '👨', example: 'This is my dad.', activity: 'Baba kelimesini söyle.' },
+          { id: 'f3', en: 'sister', tr: 'kız kardeş', emoji: '👧', example: 'She is my sister.', activity: 'Cümle kur.' },
+          { id: 'f4', en: 'brother', tr: 'erkek kardeş', emoji: '👦', example: 'He is my brother.', activity: 'Tekrarla.' },
+          { id: 'f5', en: 'grandparents', tr: 'dede ve nine', emoji: '👴', example: 'I love my grandparents.', activity: 'Saygı ifadesi söyle.' },
+          { id: 'f6', en: 'house & room', tr: 'ev ve oda', emoji: '🏠', example: 'Welcome to my house.', activity: 'Evini çiz ve tanıt.' }
+        ]
+      },
+      {
+        id: 'animals', num: 6, title: 'Hayvanlar', enTitle: 'Animals', emoji: '🐾',
+        gradient: 'from-emerald-500 to-teal-600',
+        desc: 'Hayvan adları ve hareketleri (jump, fly, swim).',
+        activity: 'Act like a bird! Hayvan sesi ve hareketi taklidi yap.',
+        cards: [
+          { id: 'a1', en: 'cat', tr: 'kedi', emoji: '🐱', example: 'I like cats.', activity: 'Kedi sesi çıkar.' },
+          { id: 'a2', en: 'dog', tr: 'köpek', emoji: '🐶', example: 'The dog can run.', activity: 'Koşma hareketi yap.' },
+          { id: 'a3', en: 'bird', tr: 'kuş', emoji: '🐦', example: 'A bird can fly.', activity: 'Kanat çırp.' },
+          { id: 'a4', en: 'fish', tr: 'balık', emoji: '🐠', example: 'The fish can swim.', activity: 'Yüzme hareketi yap.' },
+          { id: 'a5', en: 'rabbit', tr: 'tavşan', emoji: '🐰', example: 'The rabbit can jump.', activity: 'Zıpla!' },
+          { id: 'a6', en: 'lion', tr: 'aslan', emoji: '🦁', example: 'It is a big lion.', activity: 'Aslan taklidi yap.' }
+        ]
+      },
+      {
+        id: 'food', num: 7, title: 'Meyveler ve Yiyecekler', enTitle: 'Fruits & Food', emoji: '🍎',
+        gradient: 'from-lime-500 to-green-600',
+        desc: 'Meyveler, yiyecekler ve beğeni kalıpları (Do you like...?).',
+        activity: 'Yum / Yucky! Sevdiklerine "Yes, I do!" de.',
+        cards: [
+          { id: 'fd1', en: 'apple', tr: 'elma', emoji: '🍎', example: 'Do you like apples?', activity: 'Yes, I do! / No, I don\'t!' },
+          { id: 'fd2', en: 'banana', tr: 'muz', emoji: '🍌', example: 'I like bananas.', activity: 'Muz soyma taklidi yap.' },
+          { id: 'fd3', en: 'orange', tr: 'portakal', emoji: '🍊', example: 'It is an orange.', activity: 'Rengini de söyle.' },
+          { id: 'fd4', en: 'milk', tr: 'süt', emoji: '🥛', example: 'I drink milk.', activity: 'İçme hareketi yap.' },
+          { id: 'fd5', en: 'bread & cheese', tr: 'ekmek ve peynir', emoji: '🧀', example: 'Yummy bread and cheese!', activity: 'Yum / Yucky göster.' },
+          { id: 'fd6', en: 'cake', tr: 'pasta / kek', emoji: '🎂', example: 'I love birthday cake.', activity: 'Mum üfleme taklidi yap.' }
+        ]
+      },
+      {
+        id: 'body', num: 8, title: 'Vücudumuz ve Duygular', enTitle: 'Body Parts & Feelings', emoji: '😊',
+        gradient: 'from-cyan-500 to-blue-600',
+        desc: 'Vücut bölümleri, duygular ve "Touch your..." komutları.',
+        activity: 'Simon Says: "Touch your nose!" komutuyla oyna.',
+        cards: [
+          { id: 'b1', en: 'head', tr: 'baş', emoji: '🗣️', example: 'Touch your head.', activity: 'Başına dokun.' },
+          { id: 'b2', en: 'eyes', tr: 'gözler', emoji: '👀', example: 'Close your eyes.', activity: 'Gözlerini açıp kapa.' },
+          { id: 'b3', en: 'ears', tr: 'kulaklar', emoji: '👂', example: 'Touch your ears.', activity: 'Kulaklarını göster.' },
+          { id: 'b4', en: 'nose', tr: 'burun', emoji: '👃', example: 'Point to your nose.', activity: 'Burnuna dokun.' },
+          { id: 'b5', en: 'happy', tr: 'mutlu', emoji: '😄', example: "I'm happy!", activity: 'Kocaman gülümse.' },
+          { id: 'b6', en: 'sad & tired', tr: 'üzgün ve yorgun', emoji: '😴', example: "I'm tired.", activity: 'Esneyerek göster.' }
+        ]
+      },
+      {
+        id: 'toys', num: 9, title: 'Oyuncaklar ve Yerler', enTitle: 'Toys & Places', emoji: '🧸',
+        gradient: 'from-fuchsia-500 to-purple-600',
+        desc: 'Oyuncaklar, mekânlar ve yer bildirimleri (in / on / under).',
+        activity: 'Guess what is in the box! Oyuncağı tahmin et.',
+        cards: [
+          { id: 't1', en: 'ball', tr: 'top', emoji: '⚽', example: 'I have a red ball.', activity: 'Top atma taklidi yap.' },
+          { id: 't2', en: 'car', tr: 'araba', emoji: '🚗', example: 'The car is under the desk.', activity: 'Sıranın altına bak.' },
+          { id: 't3', en: 'doll', tr: 'oyuncak bebek', emoji: '🪆', example: 'It is my doll.', activity: 'Gülümseyerek söyle.' },
+          { id: 't4', en: 'train', tr: 'tren', emoji: '🚂', example: 'Choo-choo train!', activity: 'Tren gibi yürü.' },
+          { id: 't5', en: 'kite', tr: 'uçurtma', emoji: '🪁', example: 'Fly a kite in the park.', activity: 'Uçurtma uçur.' },
+          { id: 't6', en: 'school & park', tr: 'okul ve park', emoji: '🏫', example: 'We are at school.', activity: 'En sevdiğin yeri söyle.' }
+        ]
+      }
+    ];
+
+    const SPINNER_TASKS = [
+      { emoji: '🐦', text: 'Act like a bird!', sub: 'Kuş gibi kanat çırp!' },
+      { emoji: '👃', text: 'Touch your nose!', sub: 'Burnuna dokun!' },
+      { emoji: '✏️', text: 'Show me a pencil!', sub: 'Bana bir kalem göster!' },
+      { emoji: '👏', text: 'Clap five times!', sub: '5 kez alkışla!' },
+      { emoji: '🐰', text: 'Jump like a rabbit!', sub: 'Tavşan gibi zıpla!' },
+      { emoji: '😄', text: 'Say: I am happy!', sub: 'Mutlu olduğunu söyle!' },
+      { emoji: '🔴', text: 'Find something red!', sub: 'Kırmızı bir şey bul!' },
+      { emoji: '👋', text: 'Say: Good morning!', sub: 'Günaydın de!' }
+    ];
+
+    const QUIZ_BANK = [
+      { type: 'fill', theme: 'classroom', prompt: 'I made a mistake with my pencil. I need an ________.', answer: 'eraser', options: ['eraser', 'ruler', 'glue', 'board'] },
+      { type: 'fill', theme: 'classroom', prompt: 'You can use a ________ to cut this paper.', answer: 'scissors', options: ['scissors', 'pen', 'desk', 'book'] },
+      { type: 'fill', theme: 'classroom', prompt: 'Please write these new words in your ________.', answer: 'notebook', options: ['notebook', 'sharpener', 'ball', 'cat'] },
+      { type: 'fill', theme: 'classroom', prompt: 'My pencil is broken. Can I use your ________?', answer: 'sharpener', options: ['sharpener', 'backpack', 'apple', 'ruler'] },
+      { type: 'fill', theme: 'classroom', prompt: 'I want to draw a straight line. I need a ________.', answer: 'ruler', options: ['ruler', 'glue', 'eraser', 'doll'] },
+      { type: 'mcq', theme: 'classroom', prompt: 'Öğretmen "Open your ___" derse hangisi gelir?', answer: 'book', options: ['book', 'cat', 'apple', 'train'] },
+      { type: 'mcq', theme: 'greetings', prompt: '"What\'s your name?" sorusunun yanıtı?', answer: "I'm Ali.", options: ["I'm Ali.", "I'm eight.", "It's red.", "Yes, I do."] },
+      { type: 'mcq', theme: 'numbers', prompt: '"How old are you?" sorusunun yanıtı?', answer: "I'm eight.", options: ["I'm eight.", "Hello!", "My mom.", "On the desk."] },
+      { type: 'mcq', theme: 'colors', prompt: 'Red + Yellow = ?', answer: 'orange', options: ['orange', 'green', 'purple', 'black'] },
+      { type: 'mcq', theme: 'animals', prompt: 'Which animal can fly? (Hangisi uçar?)', answer: 'bird', options: ['bird', 'fish', 'dog', 'desk'] },
+      { type: 'mcq', theme: 'food', prompt: '"Do you like milk?" — "No, ___."', answer: "I don't.", options: ["I don't.", 'I am.', 'it is.', 'you do.'] },
+      { type: 'mcq', theme: 'body', prompt: '"Touch your ___." (duyma organı)', answer: 'ears', options: ['ears', 'nose', 'eyes', 'head'] }
+    ];
+
+    const LESSON_STAGES = [
+      { id: 'warmup', title: '1. Warm-up (Isınma)', minutes: 5, badge: 'bg-sky-100 text-sky-900', desc: 'Şarkı, selamlaşma ve önceki temadan 2 soru.', items: ['"Good morning! / Hello!" ile karşılama', '2 hızlı hatırlatma sorusu', 'Kısa alkış / ritim ısınması'] },
+      { id: 'input', title: '2. Input & Visuals (Sunum)', minutes: 10, badge: 'bg-indigo-100 text-indigo-900', desc: 'Flip kart gösterimi, yavaş telaffuz ve koro tekrarı.', items: ['Kartları Normal & Yavaş dinletme', 'Koro halinde tekrar', 'Örnek cümleyi vurgulama'] },
+      { id: 'practice', title: '3. Guided Practice (Uygulama)', minutes: 15, badge: 'bg-emerald-100 text-emerald-900', desc: 'Eşleştirme oyunu, çarkıfelek ve takım yarışması.', items: ['Dokun-Eşleştir oyununda 1 tur', 'Çarkıfelek ile 3 öğrenciyi kaldırma', 'Team A vs Team B yarışması'] },
+      { id: 'wrapup', title: '4. Wrap-up (Kapanış)', minutes: 10, badge: 'bg-amber-100 text-amber-900', desc: 'Exit ticket (tek kelime veya kısa cevap) ve veda.', items: ['Her öğrenciden 1 çıkış kelimesi', 'Thank you / Please vurgusu', 'Goodbye! ile kapanış'] }
+    ];
+
+    const STORAGE_KEY = 'maarif_smartboard_2_v1';
+    let state = loadState();
+    let voiceEnabled = true;
+    let slowMode = false;
+    let accent = 'en-US';
+    let selectedThemeId = 'classroom';
+    let spinnerUseTasks = false;
+
+    // Matching Game state
+    let matchPairs = [];
+    let selectedWordId = null;
+    let matchedCount = 0;
+
+    // Wheel state
+    let wheelItems = [];
+    let wheelAngle = 0;
+    let isSpinning = false;
+    let lastSpinnerSpeech = '';
+
+    // Quiz Team state
+    let teamScores = { A: 0, B: 0 };
+    let activeTeam = 'A';
+    let currentQuizIdx = 0;
+    let quizList = [];
+    let quizLocked = false;
+
+    // Timer state
+    let timerStageIdx = 0;
+    let timerRemaining = LESSON_STAGES[0].minutes * 60;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { stars: 0, learnedIds: [], checks: {} };
+        return { stars: 0, learnedIds: [], checks: {}, ...JSON.parse(raw) };
+      } catch {
+        return { stars: 0, learnedIds: [], checks: {} };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      const total = THEMES.reduce((sum, t) => sum + t.cards.length, 0);
+      document.getElementById('starCount').textContent = state.stars;
+      document.getElementById('learnedBadge').textContent = `Öğrenilen: ${state.learnedIds.length}/${total}`;
+    }
+
+    function showToast(msg, tone = 'info') {
+      const box = document.getElementById('toastBox');
+      const content = document.getElementById('toastContent');
+      const cls = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-400',
+        warn: 'bg-amber-600 text-white border-amber-300'
+      };
+      content.className = `px-5 py-4 rounded-2xl shadow-2xl border-2 font-bold text-base flex items-center gap-3 ${cls[tone] || cls.info}`;
+      content.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    // Web Speech API
+    function speakText(text, forceSlow = null) {
+      if (!voiceEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = accent;
+        u.rate = (forceSlow !== null ? forceSlow : slowMode) ? 0.62 : 0.9;
+        u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    // Web Audio API sentezlenmiş başarı / hata sesleri
+    function playSound(type = 'success') {
+      if (!voiceEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        if (type === 'success') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.18, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.26);
+          });
+        } else {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch {}
+    }
+
+    // Konfeti animasyonu
+    function fireConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#f43f5e', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'];
+      const parts = Array.from({ length: 70 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 260,
+        y: canvas.height / 2 - 60,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -12 - 4,
+        size: Math.random() * 10 + 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 65
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45;
+          p.life--;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+        });
+        if (parts.some((p) => p.life > 0)) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+    }
+
+    function getCurrentTheme() {
+      return THEMES.find((t) => t.id === selectedThemeId) || THEMES[1];
+    }
+
+    function setMode(mode) {
+      document.querySelectorAll('.mode-section').forEach((s) => s.classList.toggle('hidden', s.id !== `mode-${mode}`));
+      document.querySelectorAll('.mode-btn').forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.className = active
+          ? 'mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2 bg-slate-900 text-white shadow-md'
+          : 'mode-btn touch-btn flex-1 min-w-[180px] px-4 rounded-2xl font-kid font-bold text-base sm:text-lg transition cursor-pointer flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800';
+      });
+      if (mode === 'spinner') drawWheel();
+    }
+
+    function renderThemeChips() {
+      const container = document.getElementById('themeChips');
+      container.innerHTML = THEMES.map((t) => {
+        const active = t.id === selectedThemeId;
+        return `
+          <button type="button" data-theme="${t.id}" class="theme-chip touch-btn shrink-0 px-4 rounded-2xl font-bold text-sm sm:text-base border-2 transition cursor-pointer ${
+            active ? 'bg-sky-600 text-white border-sky-600 shadow-md' : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-sky-50'
+          }">
+            ${t.emoji} ${t.num}. ${t.title}
+          </button>
+        `;
+      }).join('');
+      container.querySelectorAll('.theme-chip').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectedThemeId = b.dataset.theme;
+          renderThemeChips();
+          renderFlashcards();
+          setupMatchingGame();
+          setupWheelItems();
+        });
+      });
+    }
+
+    // MOD 1: FLIP KARTLAR
+    function renderFlashcards() {
+      const theme = getCurrentTheme();
+      const banner = document.getElementById('themeBanner');
+      banner.className = `rounded-3xl p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r ${theme.gradient}`;
+      document.getElementById('themeBadgeText').textContent = `Tema ${theme.num} • ${theme.enTitle}`;
+      document.getElementById('themeTitle').textContent = `${theme.emoji} ${theme.title}`;
+      document.getElementById('themeDesc').textContent = theme.desc;
+      document.getElementById('themeActivity').textContent = theme.activity;
+
+      const grid = document.getElementById('flashcardGrid');
+      grid.innerHTML = theme.cards.map((c) => {
+        const learned = state.learnedIds.includes(c.id);
+        const safeEn = c.en.replace(/'/g, "\\'");
+        const safeEx = c.example.replace(/'/g, "\\'");
+        return `
+          <div class="flip-perspective">
+            <div class="flip-card cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+              <div class="flip-inner">
+                <!-- Ön Yüz -->
+                <div class="flip-face bg-white border-4 ${learned ? 'border-emerald-400' : 'border-slate-200'} shadow-md p-5 flex flex-col items-center justify-between text-center">
+                  <div class="w-full flex justify-between items-center">
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Ön Yüz</span>
+                    <button type="button" onclick="event.stopPropagation(); toggleLearned('${c.id}')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${learned ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800'}">
+                      ${learned ? '✓ Öğrenildi' : '☆ İşaretle'}
+                    </button>
+                  </div>
+                  <div class="text-7xl my-2">${c.emoji}</div>
+                  <div class="font-kid text-3xl font-bold text-slate-900 leading-tight">${c.en}</div>
+                  <div class="w-full grid grid-cols-2 gap-2 pt-2">
+                    <button type="button" onclick="event.stopPropagation(); speakText('${safeEn}', false)" class="touch-btn rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm cursor-pointer">
+                      🔊 Normal
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); speakText('${safeEn}', true)" class="touch-btn rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm cursor-pointer">
+                      🐢 Yavaş
+                    </button>
+                  </div>
+                </div>
+                <!-- Arka Yüz -->
+                <div class="flip-face flip-back bg-gradient-to-br from-indigo-600 to-sky-700 text-white border-4 border-indigo-400 shadow-lg p-5 flex flex-col justify-between text-center">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-amber-200">Türkçe &amp; Örnek Cümle</div>
+                  <div>
+                    <div class="font-kid text-3xl font-bold">${c.tr}</div>
+                    <p class="mt-3 text-base italic bg-white/15 rounded-2xl p-3 border border-white/25">"${c.example}"</p>
+                  </div>
+                  <p class="text-xs bg-amber-400/25 border border-amber-300/40 rounded-xl p-2 text-amber-100">
+                    🎲 ${c.activity}
+                  </p>
+                  <button type="button" onclick="event.stopPropagation(); speakText('${safeEx}')" class="touch-btn w-full rounded-2xl bg-white text-indigo-900 font-kid font-bold text-base cursor-pointer shadow">
+                    💬 Cümleyi Dinle
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleLearned(id) {
+      const i = state.learnedIds.indexOf(id);
+      if (i === -1) {
+        state.learnedIds.push(id);
+        state.stars += 2;
+        playSound('success');
+        showToast('Süper! +2 ⭐ kazandınız!', 'success');
+      } else {
+        state.learnedIds.splice(i, 1);
+      }
+      saveState();
+      renderFlashcards();
+    }
+
+    // MOD 2: SÜRÜKLE-BIRAK & DOKUN-EŞLEŞTİR
+    function setupMatchingGame() {
+      const theme = getCurrentTheme();
+      matchPairs = [...theme.cards].sort(() => Math.random() - 0.5).slice(0, 6);
+      selectedWordId = null;
+      matchedCount = 0;
+      document.getElementById('matchProgress').textContent = `0/${matchPairs.length}`;
+
+      const wordsCol = document.getElementById('matchWordsCol');
+      const targetsCol = document.getElementById('matchTargetsCol');
+      const shuffledTargets = [...matchPairs].sort(() => Math.random() - 0.5);
+
+      wordsCol.innerHTML = matchPairs.map((p) => `
+        <button
+          type="button"
+          draggable="true"
+          data-id="${p.id}"
+          class="match-word touch-btn w-full px-5 py-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-4 border-indigo-200 font-kid text-2xl font-bold text-indigo-950 flex items-center justify-between cursor-grab active:cursor-grabbing transition"
+        >
+          <span>${p.en}</span>
+          <span class="text-sm bg-white px-3 py-1 rounded-xl border border-indigo-200">Dokun / Sürükle</span>
+        </button>
+      `).join('');
+
+      targetsCol.innerHTML = shuffledTargets.map((p) => `
+        <div
+          data-id="${p.id}"
+          class="match-target touch-btn w-full px-5 py-4 rounded-2xl bg-slate-50 border-4 border-dashed border-slate-300 flex items-center justify-between gap-3 transition cursor-pointer"
+        >
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">${p.emoji}</span>
+            <span class="font-kid text-xl font-bold text-slate-800">${p.tr}</span>
+          </div>
+          <span class="match-status text-xs font-bold text-slate-400">Buraya bırak</span>
+        </div>
+      `).join('');
+
+      // Drag & Drop + Dokun-Seç-Yerleştir
+      wordsCol.querySelectorAll('.match-word').forEach((w) => {
+        w.addEventListener('click', () => {
+          if (w.disabled) return;
+          speakText(w.querySelector('span').textContent);
+          wordsCol.querySelectorAll('.match-word').forEach((el) => el.classList.remove('selected-source'));
+          w.classList.add('selected-source');
+          selectedWordId = w.dataset.id;
+        });
+        w.addEventListener('dragstart', (e) => {
+          selectedWordId = w.dataset.id;
+          e.dataTransfer.setData('text/plain', w.dataset.id);
+        });
+      });
+
+      targetsCol.querySelectorAll('.match-target').forEach((t) => {
+        t.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          t.classList.add('drop-active');
+        });
+        t.addEventListener('dragleave', () => t.classList.remove('drop-active'));
+        t.addEventListener('drop', (e) => {
+          e.preventDefault();
+          t.classList.remove('drop-active');
+          const id = e.dataTransfer.getData('text/plain') || selectedWordId;
+          attemptMatch(id, t);
+        });
+        t.addEventListener('click', () => {
+          if (selectedWordId) attemptMatch(selectedWordId, t);
+        });
+      });
+    }
+
+    function attemptMatch(wordId, targetEl) {
+      if (!wordId || targetEl.dataset.done === '1') return;
+      const wordEl = document.querySelector(`.match-word[data-id="${wordId}"]`);
+      if (!wordEl || wordEl.disabled) return;
+
+      if (wordId === targetEl.dataset.id) {
+        wordEl.disabled = true;
+        wordEl.className = 'match-word touch-btn w-full px-5 py-4 rounded-2xl bg-emerald-100 border-4 border-emerald-400 font-kid text-2xl font-bold text-emerald-900 flex items-center justify-between opacity-75';
+        targetEl.dataset.done = '1';
+        targetEl.className = 'match-target touch-btn w-full px-5 py-4 rounded-2xl bg-emerald-50 border-4 border-emerald-500 flex items-center justify-between gap-3';
+        targetEl.querySelector('.match-status').textContent = '✓ Harika!';
+        targetEl.querySelector('.match-status').className = 'match-status text-sm font-extrabold text-emerald-700';
+
+        matchedCount++;
+        state.stars += 3;
+        saveState();
+        document.getElementById('matchProgress').textContent = `${matchedCount}/${matchPairs.length}`;
+        playSound('success');
+        if (matchedCount === matchPairs.length) {
+          fireConfetti();
+          showToast('🎉 Tebrikler! Tüm kartlar eşleşti (+18 ⭐)', 'success');
+        }
+      } else {
+        playSound('error');
+        showToast('Tekrar deneyelim! 💡', 'warn');
+        wordEl.classList.remove('selected-source');
+      }
+      selectedWordId = null;
+    }
+
+    // MOD 3: ÇARKIFELEK
+    function setupWheelItems() {
+      const theme = getCurrentTheme();
+      wheelItems = spinnerUseTasks
+        ? SPINNER_TASKS.map((t) => ({ emoji: t.emoji, label: t.text, sub: t.sub }))
+        : theme.cards.slice(0, 8).map((c) => ({ emoji: c.emoji, label: c.en, sub: c.tr }));
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 8;
+      const count = wheelItems.length || 1;
+      const arc = (Math.PI * 2) / count;
+      const colors = ['#0ea5e9', '#8b5cf6', '#f43f5e', '#f59e0b', '#10b981', '#ec4899', '#6366f1', '#14b8a6'];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      wheelItems.forEach((item, i) => {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 18px Fredoka, sans-serif';
+        const shortTxt = item.label.length > 14 ? item.label.slice(0, 13) + '…' : item.label;
+        ctx.fillText(shortTxt, r - 18, 6);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      const spinTime = 2600;
+      const startAngle = wheelAngle;
+      const delta = Math.PI * 2 * (5 + Math.random() * 4);
+      const start = performance.now();
+
+      function animate(now) {
+        const t = Math.min((now - start) / spinTime, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + delta * eased;
+        drawWheel();
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const count = wheelItems.length;
+          const arc = (Math.PI * 2) / count;
+          const pointerAngle = (Math.PI * 1.5 - (wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const idx = Math.floor(pointerAngle / arc) % count;
+          const winner = wheelItems[idx];
+
+          document.getElementById('spinnerResultEmoji').textContent = winner.emoji;
+          document.getElementById('spinnerResultText').textContent = winner.label;
+          document.getElementById('spinnerResultSub').textContent = winner.sub;
+          lastSpinnerSpeech = winner.label;
+          document.getElementById('speakSpinnerResultBtn').classList.remove('hidden');
+          playSound('success');
+          speakText(winner.label);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // MOD 4: TAKIM YARIŞMASI
+    function updateTeamUI() {
+      document.getElementById('scoreTeamA').textContent = teamScores.A;
+      document.getElementById('scoreTeamB').textContent = teamScores.B;
+      document.getElementById('activeTurnBadge').textContent = `Sıra: ${activeTeam === 'A' ? '🔵 Team A' : '🔴 Team B'}`;
+      document.getElementById('selectTeamABtn').classList.toggle('border-sky-500', activeTeam === 'A');
+      document.getElementById('selectTeamABtn').classList.toggle('border-slate-200', activeTeam !== 'A');
+      document.getElementById('selectTeamBBtn').classList.toggle('border-rose-500', activeTeam === 'B');
+      document.getElementById('selectTeamBBtn').classList.toggle('border-slate-200', activeTeam !== 'B');
+    }
+
+    function startNewQuiz() {
+      quizList = [...QUIZ_BANK].sort(() => Math.random() - 0.5);
+      currentQuizIdx = 0;
+      quizLocked = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const box = document.getElementById('quizQuestionBox');
+      if (currentQuizIdx >= quizList.length) {
+        const winner = teamScores.A > teamScores.B ? '🔵 Team A Kazandı!' : teamScores.B > teamScores.A ? '🔴 Team B Kazandı!' : '🤝 Berabere!';
+        fireConfetti();
+        box.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-7xl">🏆</div>
+            <h3 class="font-kid text-4xl font-bold text-slate-900">${winner}</h3>
+            <p class="text-xl font-bold text-slate-600">Team A: ${teamScores.A} • Team B: ${teamScores.B}</p>
+            <button type="button" onclick="startNewQuiz()" class="touch-btn px-8 rounded-2xl bg-emerald-600 text-white font-kid font-bold text-xl cursor-pointer">
+              ↻ Tekrar Yarış
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      quizLocked = false;
+      const q = quizList[currentQuizIdx];
+      const opts = [...q.options].sort(() => Math.random() - 0.5);
+      box.innerHTML = `
+        <div class="flex justify-between items-center flex-wrap gap-2">
+          <span class="px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-sm">
+            ${q.type === 'fill' ? '✍️ Boşluk Doldurma' : '🔘 Çoktan Seçmeli'}
+          </span>
+          <span class="font-kid font-bold text-slate-500 text-lg">Soru ${currentQuizIdx + 1} / ${quizList.length}</span>
+        </div>
+        <h3 class="font-kid text-2xl sm:text-4xl font-bold text-slate-900 leading-snug">${q.prompt}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${opts.map((opt) => `
+            <button type="button" data-opt="${opt.replace(/"/g, '&quot;')}" class="team-opt-btn touch-btn px-6 py-5 rounded-3xl bg-white hover:bg-sky-50 border-4 border-slate-200 hover:border-sky-400 font-kid text-2xl font-bold text-slate-900 text-left transition cursor-pointer shadow-sm">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizFeedback" class="hidden rounded-2xl p-4 font-bold text-xl text-center"></div>
+        <div class="flex justify-end">
+          <button id="quizNextBtn" type="button" class="hidden touch-btn px-8 rounded-2xl bg-slate-900 text-white font-kid font-bold text-xl cursor-pointer">
+            Sonraki Soru →
+          </button>
+        </div>
+      `;
+
+      box.querySelectorAll('.team-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (quizLocked) return;
+          quizLocked = true;
+          const ok = btn.dataset.opt === q.answer;
+          const fb = document.getElementById('quizFeedback');
+          fb.classList.remove('hidden');
+          if (ok) {
+            teamScores[activeTeam] += 10;
+            state.stars += 2;
+            saveState();
+            playSound('success');
+            fireConfetti();
+            fb.className = 'rounded-2xl p-4 font-bold text-xl text-center bg-emerald-100 text-emerald-900 border-2 border-emerald-400';
+            fb.textContent = `🎉 Doğru! Team ${activeTeam} +10 puan!`;
+            speakText(q.answer);
+          } else {
+            playSound('error');
+            fb.className = 'rounded-2xl p-4 font-bold text-xl text-center bg-rose-100 text-rose-900 border-2 border-rose-400';
+            fb.textContent = `Doğru yanıt: "${q.answer}"`;
+          }
+          activeTeam = activeTeam === 'A' ? 'B' : 'A';
+          updateTeamUI();
+          document.getElementById('quizNextBtn').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('quizNextBtn').addEventListener('click', () => {
+        currentQuizIdx++;
+        renderQuizQuestion();
+      });
+    }
+
+    // MOD 5: 40 DK DERS AKIŞI
+    function renderLessonStages() {
+      const grid = document.getElementById('lessonStagesGrid');
+      grid.innerHTML = LESSON_STAGES.map((s, idx) => `
+        <div class="rounded-3xl border-2 border-slate-200 bg-slate-50 p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-kid text-xl font-bold text-slate-900">${s.title}</h4>
+            <button type="button" onclick="selectStage(${idx})" class="touch-btn px-4 rounded-2xl font-bold text-sm ${s.badge} cursor-pointer">
+              ⏱️ Seç (${s.minutes} dk)
+            </button>
+          </div>
+          <p class="text-sm text-slate-600">${s.desc}</p>
+          <div class="space-y-2">
+            ${s.items.map((item, i) => {
+              const k = `${s.id}_${i}`;
+              const checked = !!state.checks[k];
+              return `
+                <label class="flex items-center gap-3 bg-white p-3 rounded-2xl border border-slate-200 cursor-pointer">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="state.checks['${k}']=this.checked; saveState(); renderLessonStages();" class="w-5 h-5 accent-indigo-600" />
+                  <span class="font-medium text-sm sm:text-base ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">${item}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectStage(idx) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerStageIdx = idx;
+      timerRemaining = LESSON_STAGES[idx].minutes * 60;
+      renderTimer();
+    }
+
+    function renderTimer() {
+      const s = LESSON_STAGES[timerStageIdx];
+      document.getElementById('timerStageBadge').textContent = `${s.title} (${s.minutes} dk)`;
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const sec = String(timerRemaining % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${sec}`;
+      document.getElementById('timerHint').textContent = s.desc;
+      document.getElementById('timerToggleBtn').textContent = timerInterval ? '⏸ Duraklat' : '▶ Başlat';
+    }
+
+    // INIT
+    document.addEventListener('DOMContentLoaded', () => {
+      saveState();
+      renderThemeChips();
+      renderFlashcards();
+      setupMatchingGame();
+      setupWheelItems();
+      updateTeamUI();
+      startNewQuiz();
+      renderLessonStages();
+      renderTimer();
+      setMode('flashcards');
+
+      document.querySelectorAll('.mode-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+      // Üst kontrol butonları
+      document.getElementById('voiceToggleBtn').addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        document.getElementById('voiceIcon').textContent = voiceEnabled ? '🔊' : '🔇';
+        document.getElementById('voiceLabel').textContent = voiceEnabled ? 'Ses Açık' : 'Sessiz';
+      });
+      document.getElementById('slowToggleBtn').addEventListener('click', (e) => {
+        slowMode = !slowMode;
+        e.currentTarget.classList.toggle('bg-amber-300', slowMode);
+        showToast(slowMode ? '🐢 Yavaş telaffuz modu açık' : 'Normal telaffuz hızı', 'info');
+      });
+      document.getElementById('accentToggleBtn').addEventListener('click', (e) => {
+        accent = accent === 'en-US' ? 'en-GB' : 'en-US';
+        e.currentTarget.textContent = accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK';
+      });
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      document.getElementById('newMatchBtn').addEventListener('click', setupMatchingGame);
+      document.getElementById('spinWheelBtn').addEventListener('click', spinWheel);
+      document.getElementById('spinnerModeToggle').addEventListener('click', (e) => {
+        spinnerUseTasks = !spinnerUseTasks;
+        e.currentTarget.textContent = spinnerUseTasks ? 'Mod: Sınıf Görevleri' : 'Mod: Tema Kelimeleri';
+        setupWheelItems();
+      });
+      document.getElementById('speakSpinnerResultBtn').addEventListener('click', () => speakText(lastSpinnerSpeech));
+
+      document.getElementById('selectTeamABtn').addEventListener('click', () => { activeTeam = 'A'; updateTeamUI(); });
+      document.getElementById('selectTeamBBtn').addEventListener('click', () => { activeTeam = 'B'; updateTeamUI(); });
+      document.getElementById('newQuizBtn').addEventListener('click', startNewQuiz);
+
+      document.getElementById('timerToggleBtn').addEventListener('click', () => {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; renderTimer(); return; }
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) { timerRemaining--; renderTimer(); }
+          else { clearInterval(timerInterval); timerInterval = null; playSound('success'); fireConfetti(); renderTimer(); }
+        }, 1000);
+        renderTimer();
+      });
+      document.getElementById('timerResetBtn').addEventListener('click', () => selectStage(timerStageIdx));
+      document.getElementById('timerNextBtn').addEventListener('click', () => selectStage((timerStageIdx + 1) % LESSON_STAGES.length));
+    });
+  </script>
+</body>
+</html>
